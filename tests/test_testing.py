@@ -43,11 +43,13 @@ def test_fake_record__created_time(monkeypatch):
     """
     Test that createdTime is in UTC regardless of the local time zone.
     """
-    with monkeypatch.context() as patch:
-        patch.setenv("TZ", "Etc/GMT+12")
+    try:
+        with monkeypatch.context() as patch:
+            patch.setenv("TZ", "Etc/GMT+12")
+            time.tzset()
+            created_time = T.fake_record()["createdTime"]
+    finally:
         time.tzset()
-        created_time = T.fake_record()["createdTime"]
-    time.tzset()
     age = datetime.now(timezone.utc) - datetime_from_iso_str(created_time)
     assert timedelta(0) <= age < timedelta(minutes=1)
     # Airtable returns milliseconds, e.g. "2014-09-05T12:34:56.000Z"
